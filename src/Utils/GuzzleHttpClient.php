@@ -43,7 +43,7 @@ class GuzzleHttpClient implements IHttpClient {
         }
 
         $options = [];
-        foreach (['headers', 'form', 'json', 'query', 'body'] as $key) {
+        foreach (['headers', 'form', 'json', 'query', 'body', 'allow_redirects', 'timeout', 'connect_timeout'] as $key) {
             if (array_key_exists($key, $httpClientOptions)) {
                 $options[$key] = $httpClientOptions[$key];
             }

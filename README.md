@@ -446,6 +446,30 @@ $perimeterxConfig = [
 ]
 ```
 
+The First Party Timeout, in seconds (float), to wait for the PerimeterX server response to a first party request.
+
+**Default:** 4
+
+```php
+$perimeterxConfig = [
+    ..
+    'first_party_timeout' => 2
+    ..
+]
+```
+
+The First Party Connection Timeout, in seconds (float), to wait for the connection to the PerimeterX server on a first party request.
+
+**Default:** 1
+
+```php
+$perimeterxConfig = [
+    ..
+    'first_party_connect_timeout' => 2
+    ..
+]
+```
+
 #### <a name="first-party-code-defender"></a>First Party for Code Defender
 
 A boolean flag to enable/disable first party mode for Code Defender.
