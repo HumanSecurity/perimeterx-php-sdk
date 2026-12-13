@@ -19,8 +19,7 @@ class PerimeterxFirstPartyClientTest extends PHPUnit\Framework\TestCase {
             'auth_token' => 'PX_AUTH_TOKEN',
             'sensitive_headers' => [],
             'debug_mode' => false,
-            'first_party_timeout' => 4,
-            'first_party_connect_timeout' => 1
+            'px_first_party_timeout_ms' => 4000
         ];
         $pxConfig['logger'] = new PerimeterxLogger($pxConfig);
         return $pxConfig;
@@ -71,7 +70,6 @@ class PerimeterxFirstPartyClientTest extends PHPUnit\Framework\TestCase {
 
         $this->assertFalse($actualOptions['allow_redirects']);
         $this->assertEquals(4, $actualOptions['timeout']);
-        $this->assertEquals(1, $actualOptions['connect_timeout']);
     }
 
     /**

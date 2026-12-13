@@ -12,14 +12,12 @@ class GuzzleHttpClientTest extends PHPUnit\Framework\TestCase {
 
         $client->request('GET', 'https://collector.example/api/v2/collector', [
             'allow_redirects' => false,
-            'timeout' => 4,
-            'connect_timeout' => 1
+            'timeout' => 4
         ]);
 
         $options = $mockHandler->getLastOptions();
         $this->assertFalse($options['allow_redirects']);
         $this->assertEquals(4, $options['timeout']);
-        $this->assertEquals(1, $options['connect_timeout']);
     }
 
     public function testRedirectResponseIsNotFollowed() {

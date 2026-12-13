@@ -122,8 +122,7 @@ final class PerimeterxFirstPartyClient {
         $options = [
             'headers' => $headers,
             'allow_redirects' => false,
-            'timeout' => $this->pxConfig['first_party_timeout'],
-            'connect_timeout' => $this->pxConfig['first_party_connect_timeout'],
+            'timeout' => $this->pxConfig['px_first_party_timeout_ms'] / 1000,
         ];
 
         if (!empty($query)) {

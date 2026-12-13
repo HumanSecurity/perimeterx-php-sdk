@@ -446,26 +446,14 @@ $perimeterxConfig = [
 ]
 ```
 
-The First Party Timeout, in seconds (float), to wait for the PerimeterX server response to a first party request.
+The First Party Timeout, in milliseconds (integer), to wait for the PerimeterX server response to a first party request before returning the default first party response.
 
-**Default:** 4
-
-```php
-$perimeterxConfig = [
-    ..
-    'first_party_timeout' => 2
-    ..
-]
-```
-
-The First Party Connection Timeout, in seconds (float), to wait for the connection to the PerimeterX server on a first party request.
-
-**Default:** 1
+**Default:** 4000
 
 ```php
 $perimeterxConfig = [
     ..
-    'first_party_connect_timeout' => 2
+    'px_first_party_timeout_ms' => 2000
     ..
 ]
 ```
