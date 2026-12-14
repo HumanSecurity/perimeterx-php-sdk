@@ -31,6 +31,7 @@ $CONFIG_MAP = [
     // Keys that keep px_ prefix (SDK expects it as-is)
     'px_first_party_enabled' => null,
     'px_cd_first_party_enabled' => null,
+    'px_first_party_timeout_ms' => null,
     'px_jwt_cookie_name' => null,
     'px_jwt_cookie_user_id_field_name' => null,
     'px_jwt_cookie_additional_field_names' => null,

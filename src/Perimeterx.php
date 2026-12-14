@@ -119,6 +119,7 @@ final class Perimeterx
                 'return_response' => false,
                 'px_first_party_enabled' => true,
                 'px_cd_first_party_enabled' => false,
+                'px_first_party_timeout_ms' => 4000,
                 'px_login_credentials_extraction_enabled' => false,
                 'px_login_credentials_extraction' => [],
                 'px_compromised_credentials_header' => 'px-compromised-credentials',

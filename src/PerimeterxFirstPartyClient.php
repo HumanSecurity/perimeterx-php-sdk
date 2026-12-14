@@ -2,6 +2,8 @@
 
 namespace Perimeterx;
 
+use GuzzleHttp\Psr7\Uri;
+
 final class PerimeterxFirstPartyClient {
     const CLIENT_DOMAIN = 'client.perimeterx.net';
     const CAPTCHA_DOMAIN = 'captcha.px-cdn.net';
@@ -40,12 +42,20 @@ final class PerimeterxFirstPartyClient {
 
         if ($uri === $initJsPath) {
             $retval = $this->handleFirstPartyClient();
-        } else if (strpos($uri, $xhrPath) !== false) {
-            $retval = $this->handleFirstPartyXHR($xhrPath, $method, $uri);
-        } else if (strpos($uri, $captchaJsPath) !== false) {
-            $retval = $this->handleFirstPartyCaptcha($uri, $captchaJsPath);
+        } else if (self::isFirstPartySubPath($uri, $xhrPath)) {
+            $retval = $this->handleFirstPartyXHR($method, substr($uri, strlen($xhrPath)));
+        } else if (self::isFirstPartySubPath($uri, $captchaJsPath)) {
+            $retval = $this->handleFirstPartyCaptcha(substr($uri, strlen($captchaJsPath)));
         }
         return $retval;
+    }
+
+    /**
+     * The remainder after the prefix must be a single-slash absolute path, otherwise
+     * it could be resolved as an absolute or network-path URL pointing to another host.
+     */
+    private static function isFirstPartySubPath($uri, $prefix) {
+        return strpos($uri, "$prefix/") === 0 && substr($uri, strlen($prefix), 2) !== '//';
     }
 
     private function handleFirstPartyClient() {
@@ -53,16 +63,14 @@ final class PerimeterxFirstPartyClient {
         return $this->handleFirstPartyScript(self::CLIENT_DOMAIN, "/{$this->pxConfig['app_id']}/main.min.js");
     }
 
-    private function handleFirstPartyCaptcha($uri, $captchaJsPath) {
+    private function handleFirstPartyCaptcha($thirdPartyUri) {
         $this->logger->debug('first party captcha script detected');
-        $uri = str_replace($captchaJsPath, "", $uri);
-        return $this->handleFirstPartyScript(self::CAPTCHA_DOMAIN, $uri);
+        return $this->handleFirstPartyScript(self::CAPTCHA_DOMAIN, $thirdPartyUri);
     }
 
-    private function handleFirstPartyXHR($xhrPath, $method, $uri) {
+    private function handleFirstPartyXHR($method, $thirdPartyUri) {
         $this->logger->debug('first party xhr detected');
 
-        $thirdPartyUri = str_replace($xhrPath, '', $uri);
         $isGifRequest = strpos($thirdPartyUri, ".gif") !== false;
         $contentType = $isGifRequest ? "image/gif" : "application/json";
 
@@ -74,7 +82,7 @@ final class PerimeterxFirstPartyClient {
             $rawResponse = $this->makeFirstPartyRequest($domain, $method, $thirdPartyUri, $headers, $query, $body);
             return $this->returnFirstPartyResponseBasedOn($rawResponse, $contentType);
         } catch (\Exception $e) {
-            $this->logger->debug("Error handling request to $uri - {$e->getMessage()}");
+            $this->logger->debug("Error handling request to $thirdPartyUri - {$e->getMessage()}");
             $defaultResponseBody = $isGifRequest ? self::EMPTY_GIF_B64 : '';
             return $this->returnFirstPartyResponse($contentType, $defaultResponseBody, 200);
         }
@@ -113,6 +121,8 @@ final class PerimeterxFirstPartyClient {
 
         $options = [
             'headers' => $headers,
+            'allow_redirects' => false,
+            'timeout' => $this->pxConfig['px_first_party_timeout_ms'] / 1000,
         ];
 
         if (!empty($query)) {
@@ -123,8 +133,11 @@ final class PerimeterxFirstPartyClient {
             $options['body'] = $body;
         }
 
+        // Pass an absolute URL so the client never resolves $uri against the base URI.
+        $url = (string)(new Uri())->withScheme('https')->withHost($domain)->withPath($uri);
+
         $this->httpClient->setBaseUri("https://$domain");
-        return $this->httpClient->request($method, $uri, $options);
+        return $this->httpClient->request($method, $url, $options);
     }
 
     private function returnFirstPartyResponseBasedOn($rawResponse, $contentType) {
