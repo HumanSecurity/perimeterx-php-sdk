@@ -6,7 +6,7 @@
 
 # [PerimeterX](http://www.perimeterx.com) PHP SDK
 
-> Latest stable version: [v4.1.1](https://packagist.org/packages/perimeterx/php-sdk#4.1.1)
+> Latest stable version: [v4.2.0](https://packagist.org/packages/perimeterx/php-sdk#4.2.0)
 
 ## Table of Contents
 
@@ -442,6 +442,18 @@ A boolean flag to enable/disable first party mode.
 $perimeterxConfig = [
     ..
     'px_first_party_enabled' => false
+    ..
+]
+```
+
+The First Party Timeout, in milliseconds (integer), to wait for the PerimeterX server response to a first party request before returning the default first party response.
+
+**Default:** 4000
+
+```php
+$perimeterxConfig = [
+    ..
+    'px_first_party_timeout_ms' => 2000
     ..
 ]
 ```
