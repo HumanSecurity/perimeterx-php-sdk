@@ -8,7 +8,7 @@ class GraphqlExtractor {
      */
     public static function ExtractGraphqlFields() {
         $postBody = json_decode(PerimeterxUtils::getPostRequestBody(), true);
-        if (!isset($postBody)) {
+        if (!is_array($postBody) || !isset($postBody['query']) || !is_string($postBody['query']) || $postBody['query'] === '') {
             return null;
         }
 
