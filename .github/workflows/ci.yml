@@ -1,13 +1,18 @@
 name: CI
-on: pull_request
+
+on:
+  pull_request
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     container:
       image: php:8.3-cli
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
       - name: Run linter
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
 
@@ -15,16 +20,21 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: php:8.3-cli
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
       - name: Install Composer
         run: |
           apt-get update && apt-get install -y --no-install-recommends git unzip
           curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
       - name: Bootstrap tests
         run: cp tests/bootstrap.php.dist tests/bootstrap.php
+
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --ignore-platform-req=php
+
       - name: Run unit tests
         run: ./vendor/phpunit/phpunit/phpunit tests/
