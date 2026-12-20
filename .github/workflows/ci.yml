@@ -4,7 +4,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     container:
-      image: php:7.4-cli
+      image: php:8.3-cli
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -14,17 +14,17 @@ jobs:
   unit-test:
     runs-on: ubuntu-latest
     container:
-      image: php:7.4-cli
+      image: php:8.3-cli
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Install Composer
         run: |
           apt-get update && apt-get install -y --no-install-recommends git unzip
-          curl -sS https://getcomposer.org/installer | php -- --2.2 --install-dir=/usr/local/bin --filename=composer
+          curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
       - name: Bootstrap tests
         run: cp tests/bootstrap.php.dist tests/bootstrap.php
       - name: Install dependencies
-        run: composer install --no-interaction --no-progress
+        run: composer install --no-interaction --no-progress --ignore-platform-req=php
       - name: Run unit tests
         run: ./vendor/phpunit/phpunit/phpunit tests/
