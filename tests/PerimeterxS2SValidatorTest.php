@@ -29,10 +29,15 @@ class PerimeterxS2SValidatorTest extends PHPUnit\Framework\TestCase
 
     public function testAttachPxOrigCookie() {
         $pxCookie = 'this is a fake cookie';
+        $capturedParams = null;
 
         $http_client = $this->createMock(PerimeterxHttpClient::class);
-        $http_client->expects($spy = $this->any())
-            ->method('send');
+        $http_client->expects($this->any())
+            ->method('send')
+            ->willReturnCallback(function (...$args) use (&$capturedParams) {
+                $capturedParams = $args;
+                return null;
+            });
 
         $pxCtx = $this->getPxContext($pxCookie);
         $pxConfig = $this->getPxConfig($this->getMockLogger('info', 'attaching px_orig_cookie to request'), $http_client);
@@ -40,11 +45,7 @@ class PerimeterxS2SValidatorTest extends PHPUnit\Framework\TestCase
         $validator = new PerimeterxS2SValidator($pxCtx, $pxConfig);
         $validator->verify();
 
-        $invocations = $spy->getInvocations();
-
-        $last = end($invocations);
-        $params = $last->getParameters();
-        $this->assertEquals($pxCookie, $params[2]["additional"]["px_cookie_orig"]);
+        $this->assertEquals($pxCookie, $capturedParams[2]["additional"]["px_cookie_orig"]);
     }
 
     /**
@@ -86,7 +87,7 @@ class PerimeterxS2SValidatorTest extends PHPUnit\Framework\TestCase
 
         $this->assertEquals("s2s_error", $pxCtx->getPassReason());
         $this->assertEquals("unknown_error", $pxCtx->getS2SErrorReason());
-        $this->assertContains($exception_message, $pxCtx->getS2SErrorMessage());
+        $this->assertStringContainsString($exception_message, $pxCtx->getS2SErrorMessage());
     }
 
     /**
@@ -108,7 +109,7 @@ class PerimeterxS2SValidatorTest extends PHPUnit\Framework\TestCase
         $this->assertEquals("s2s_error", $pxCtx->getPassReason());
         $this->assertEquals($s2sErrorReason, $pxCtx->getS2SErrorReason());
         if (!empty($s2sErrorMessage)) {
-            $this->assertContains($s2sErrorMessage, $pxCtx->getS2SErrorMessage());
+            $this->assertStringContainsString($s2sErrorMessage, $pxCtx->getS2SErrorMessage());
         }
         $this->assertEquals($httpStatus, $pxCtx->getS2SErrorHttpStatus());
         $this->assertEquals($httpMessage, $pxCtx->getS2SErrorHttpMessage());
