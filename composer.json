@@ -19,7 +19,14 @@
     "psr/log": "^1.0.2 || ^2.0 || ^3.0"
   },
   "config": {
-    "optimize-autoloader": true
+    "optimize-autoloader": true,
+    "policy": {
+      "advisories": {
+        "ignore-id": [
+          "PKSA-z3gr-8qht-p93v"
+        ]
+      }
+    }
   },
   "autoload": {
     "psr-4": {
