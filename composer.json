@@ -19,14 +19,7 @@
     "psr/log": "^1.0.2 || ^2.0 || ^3.0"
   },
   "config": {
-    "optimize-autoloader": true,
-    "policy": {
-      "advisories": {
-        "ignore-id": [
-          "PKSA-z3gr-8qht-p93v"
-        ]
-      }
-    }
+    "optimize-autoloader": true
   },
   "autoload": {
     "psr-4": {
@@ -34,7 +27,7 @@
     }
   },
   "require-dev": {
-    "phpunit/phpunit": "~7.0",
+    "phpunit/phpunit": "^9.6",
     "mockery/mockery": "~1.3",
     "overtrue/phplint": "^2.0"
   },
