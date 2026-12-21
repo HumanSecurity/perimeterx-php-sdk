@@ -6,26 +6,29 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    container:
+      image: php:8.3-cli
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Show PHP version
-        run: php -v
 
       - name: Run linter
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
 
   unit-test:
     runs-on: ubuntu-latest
+    container:
+      image: php:8.3-cli
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Show PHP and Composer versions
+      - name: Install Composer
         run: |
-          php -v
-          composer -V
+          apt-get update && apt-get install -y --no-install-recommends git unzip
+          curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
       - name: Bootstrap tests
         run: cp tests/bootstrap.php.dist tests/bootstrap.php
