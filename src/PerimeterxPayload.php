@@ -113,6 +113,8 @@ abstract class PerimeterxPayload {
         // only deserialize once
         if ($this->decodedPayload !== null) { return true; }
 
+        if (!is_array($this->pxConfig)) { return false; }
+
         if ($this->pxConfig['encryption_enabled']) {
             $payload = $this->decrypt();
         } else {
