@@ -49,6 +49,7 @@ class GraphqlExtractorTest extends PHPUnit\Framework\TestCase {
             'array query' => ['{"query":[]}'],
             'int query' => ['{"query":123}'],
             'empty string query' => ['{"query":""}'],
+            'non-string operationName without query' => ['{"operationName":123}'],
         ];
     }
 
@@ -84,6 +85,16 @@ class GraphqlExtractorTest extends PHPUnit\Framework\TestCase {
                 '{"query":"{ user { id } }"}',
                 'query',
                 ''
+            ],
+            'persisted query without query' => [
+                '{"operationName":"GetUser","variables":{},"extensions":{"persistedQuery":{"version":1,"sha256Hash":"abc"}}}',
+                'query',
+                'GetUser'
+            ],
+            'non-string query with operationName' => [
+                '{"query":[],"operationName":"GetUser"}',
+                'query',
+                'GetUser'
             ],
         ];
     }

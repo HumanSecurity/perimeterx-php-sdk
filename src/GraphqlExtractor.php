@@ -8,11 +8,16 @@ class GraphqlExtractor {
      */
     public static function ExtractGraphqlFields() {
         $postBody = json_decode(PerimeterxUtils::getPostRequestBody(), true);
-        if (!is_array($postBody) || !isset($postBody['query']) || !is_string($postBody['query']) || $postBody['query'] === '') {
+        if (!is_array($postBody)) {
             return null;
         }
 
         $query = GraphqlExtractor::extractGraphqlQuery($postBody);
+        $hasOperationName = isset($postBody['operationName']) && is_string($postBody['operationName']);
+        if ($query === '' && !$hasOperationName) {
+            return null;
+        }
+
         $queryArray = preg_split('/[^A-Za-z0-9_]/', $query);
 
         $operationType = GraphqlExtractor::extractOperationType($query, $queryArray);
@@ -22,7 +27,7 @@ class GraphqlExtractor {
     }
 
     private static function extractGraphqlQuery(&$postRequestBody) {
-        if (!array_key_exists('query', $postRequestBody)) {
+        if (!isset($postRequestBody['query']) || !is_string($postRequestBody['query'])) {
             return '';
         }
 
@@ -30,7 +35,7 @@ class GraphqlExtractor {
     }
 
     private static function extractOperationType(&$query, &$queryArray) {
-        $isGraphqlShorthand = $query[0] === '{';
+        $isGraphqlShorthand = $query !== '' && $query[0] === '{';
         if ($isGraphqlShorthand) {
             return 'query';
         }
@@ -52,7 +57,7 @@ class GraphqlExtractor {
             return $queryArray[0];
         }
 
-        if ($queryArray[1]) {
+        if (!empty($queryArray[1])) {
             return $queryArray[1];
         }
 
