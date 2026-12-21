@@ -14,11 +14,11 @@ class GraphqlExtractorUtilsDouble extends PerimeterxUtils {
 class GraphqlExtractorTest extends PHPUnit\Framework\TestCase {
     const TEMP_STREAM_NAME = "file://" . __DIR__ . "/graphql_tmp.txt";
 
-    public function setUp() {
+    protected function setUp(): void {
         GraphqlExtractorUtilsDouble::setInputStreamName(self::TEMP_STREAM_NAME);
     }
 
-    public function tearDown() {
+    protected function tearDown(): void {
         GraphqlExtractorUtilsDouble::setInputStreamName("php://input");
         if (file_exists(self::TEMP_STREAM_NAME)) {
             unlink(self::TEMP_STREAM_NAME);
@@ -30,6 +30,8 @@ class GraphqlExtractorTest extends PHPUnit\Framework\TestCase {
      */
     public function testExtractGraphqlFieldsReturnsNullForInvalidBodies($body) {
         TestUtils::initializeRequest("POST", "/graphql", [], $body, self::TEMP_STREAM_NAME);
+        // TestUtils skips writing empty bodies, so write the stream unconditionally.
+        file_put_contents(self::TEMP_STREAM_NAME, $body);
         $result = GraphqlExtractor::ExtractGraphqlFields();
         $this->assertNull($result);
     }
