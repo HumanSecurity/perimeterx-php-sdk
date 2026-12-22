@@ -534,6 +534,9 @@ final class Perimeterx
         } catch (\Exception $e) {
             $this->pxConfig['logger']->error('Exception while handling graphql body: ' . $e->getMessage());
             return null;
+        } catch (\Error $e) {
+            $this->pxConfig['logger']->error('Error while handling graphql body: ' . $e->getMessage());
+            return null;
         }
     }
      private function createFieldExtractorManager() {
