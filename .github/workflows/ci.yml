@@ -1,30 +1,40 @@
 name: CI
-on: pull_request
+
+on:
+  pull_request
+
 jobs:
   lint:
     runs-on: ubuntu-latest
+    container:
+      image: php:8.3-cli
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Install dependencies
-        uses: php-actions/composer@v5
-        with:
-          php_version: '7.4'
+        uses: actions/checkout@v4
+
       - name: Run linter
-        uses: michaelw90/PHP-Lint@master
+        run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
   unit-test:
     runs-on: ubuntu-latest
+    container:
+      image: php:8.3-cli
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '5.6'
-          tools: composer:2.2
+        uses: actions/checkout@v4
+
+      - name: Install Composer
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends git unzip
+          curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
       - name: Bootstrap tests
         run: cp tests/bootstrap.php.dist tests/bootstrap.php
+
       - name: Install dependencies
-        run: composer install
+        run: composer install --no-interaction
+
       - name: Run unit tests
         run: ./vendor/phpunit/phpunit/phpunit tests/

@@ -99,7 +99,7 @@ final class Perimeterx
                 'max_buffer_len' => 1,
                 'send_page_activities' => true,
                 'send_block_activities' => true,
-                'sdk_name' => 'PHP SDK v4.2.0',
+                'sdk_name' => 'PHP SDK v4.2.1',
                 'debug_mode' => false,
                 'perimeterx_server_host' => 'https://sapi-' . strtolower($pxConfig['app_id']) . '.perimeterx.net',
                 'captcha_script_host' => 'https://captcha.px-cdn.net',
@@ -533,6 +533,9 @@ final class Perimeterx
             }
         } catch (\Exception $e) {
             $this->pxConfig['logger']->error('Exception while handling graphql body: ' . $e->getMessage());
+            return null;
+        } catch (\Error $e) {
+            $this->pxConfig['logger']->error('Error while handling graphql body: ' . $e->getMessage());
             return null;
         }
     }
