@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
-- Uncaught `TypeError` in `GraphqlExtractor` on malformed JSON request bodies
+- Fix GraphQL body extraction
 
 
 ## [4.2.0] - 2026-12-14
